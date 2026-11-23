@@ -131,6 +131,7 @@ namespace ClinicApp
                 Console.WriteLine("  1. Останні рядки лога");
                 Console.WriteLine("  2. Очистити лог");
                 Console.WriteLine("  3. Експортувати всі звіти");
+                Console.WriteLine("  4. Імпорт пацієнтів з CSV");
                 Console.WriteLine("  0. Назад");
                 Console.Write("Оберіть: ");
 
@@ -174,6 +175,13 @@ namespace ClinicApp
                             Console.WriteLine($"Помилка запису файлу: {ex.Message}");
                             clinic.Logger.LogError($"Помилка експорту: {ex.Message}");
                         }
+                        break;
+                    case "4":
+                        Console.Write("Шлях до CSV-файлу: ");
+                        string csvPath = Console.ReadLine()!.Trim();
+                        ImportResult importResult = new CsvImporter().ImportPatients(clinic, csvPath);
+                        importResult.Print();
+                        clinic.Logger.LogInfo($"Імпорт з {csvPath}: імпортовано {importResult.Imported}, пропущено {importResult.Skipped}");
                         break;
                     case "0":
                         subExit = true;

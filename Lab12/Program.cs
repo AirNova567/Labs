@@ -130,6 +130,7 @@ namespace ClinicApp
                 Console.WriteLine("\n── Файли ───────────────────────");
                 Console.WriteLine("  1. Останні рядки лога");
                 Console.WriteLine("  2. Очистити лог");
+                Console.WriteLine("  3. Експортувати всі звіти");
                 Console.WriteLine("  0. Назад");
                 Console.Write("Оберіть: ");
 
@@ -156,6 +157,23 @@ namespace ClinicApp
                     case "2":
                         clinic.Logger.Clear();
                         Console.WriteLine("Лог очищено.");
+                        break;
+                    case "3":
+                        try
+                        {
+                            string[] paths = clinic.Exporter.ExportAll();
+                            Console.WriteLine("Створено файли:");
+                            foreach (string path in paths)
+                            {
+                                Console.WriteLine($"  {path}");
+                            }
+                            clinic.Logger.LogInfo($"Експортовано звітів: {paths.Length}");
+                        }
+                        catch (IOException ex)
+                        {
+                            Console.WriteLine($"Помилка запису файлу: {ex.Message}");
+                            clinic.Logger.LogError($"Помилка експорту: {ex.Message}");
+                        }
                         break;
                     case "0":
                         subExit = true;

@@ -41,6 +41,17 @@ namespace ClinicApp
             SeedMedicalRecords(clinic);
             SeedTreatmentPlans(clinic);
 
+            if (clinic.Session.Exists())
+            {
+                Console.Write("Знайдено збережену сесію. Завантажити? (y/n): ");
+                if (IsYes(Console.ReadLine()))
+                {
+                    int loaded = clinic.Session.Load(clinic);
+                    Console.WriteLine($"Завантажено {loaded} пацієнтів.");
+                    clinic.Logger.LogInfo($"Завантажено сесію: {loaded} пацієнтів");
+                }
+            }
+
             bool exit = false;
             while (!exit)
             {
@@ -83,6 +94,21 @@ namespace ClinicApp
                         RunFilesMenu(clinic);
                         break;
                     case "0":
+                        Console.Write("Зберегти сесію? (y/n): ");
+                        if (IsYes(Console.ReadLine()))
+                        {
+                            try
+                            {
+                                clinic.Session.Save(clinic);
+                                Console.WriteLine("Сесію збережено.");
+                                clinic.Logger.LogInfo("Сесію збережено");
+                            }
+                            catch (IOException ex)
+                            {
+                                Console.WriteLine($"Помилка збереження: {ex.Message}");
+                                clinic.Logger.LogError($"Помилка збереження сесії: {ex.Message}");
+                            }
+                        }
                         exit = true;
                         break;
                     default:
@@ -120,6 +146,11 @@ namespace ClinicApp
                 Console.WriteLine("║" + lines[i].PadRight(innerWidth) + "║");
             }
             Console.WriteLine("╚" + new string('═', innerWidth) + "╝");
+        }
+
+        static bool IsYes(string? answer)
+        {
+            return answer != null && answer.Trim().ToLower() == "y";
         }
 
         static void RunFilesMenu(Clinic clinic)

@@ -96,6 +96,16 @@ namespace ClinicApp
                         RunFilesMenu(clinic);
                         break;
                     case "0":
+                        clinic.Tracker.PrintSummary();
+                        try
+                        {
+                            clinic.Tracker.SaveSummary();
+                        }
+                        catch (IOException ex)
+                        {
+                            Console.WriteLine($"Помилка збереження підсумку: {ex.Message}");
+                            clinic.Logger.LogError($"Помилка збереження підсумку: {ex.Message}");
+                        }
                         Console.Write("Зберегти сесію? (y/n): ");
                         if (IsYes(Console.ReadLine()))
                         {

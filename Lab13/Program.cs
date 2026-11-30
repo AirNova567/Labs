@@ -256,7 +256,7 @@ namespace ClinicApp
             }
             else if (action == "complete")
             {
-                changed = plan.Complete();
+                changed = clinic.TreatmentPlans.Complete(planId);
             }
             else
             {
@@ -545,7 +545,6 @@ namespace ClinicApp
                             if (clinic.Billing.PayAppointment(recordId))
                             {
                                 Console.WriteLine($"Запис [{recordId}] оплачено.");
-                                clinic.Logger.LogInfo($"Запис #{recordId} оплачено");
                             }
                             else
                             {
@@ -654,9 +653,8 @@ namespace ClinicApp
             string reason = Console.ReadLine()!;
 
             ICancellable[] items = clinic.Appointments.GetByPatient(patientId);
-            int cancelled = AppointmentManager.CancelAll(items, reason);
+            int cancelled = clinic.Appointments.CancelAll(items, reason);
             Console.WriteLine($"Скасовано записів: {cancelled}");
-            clinic.Logger.LogInfo($"Скасовано записів пацієнта #{patientId}: {cancelled}");
         }
 
         static void OnAppointmentBookedConsole(object? sender, AppointmentEventArgs e)
@@ -913,7 +911,6 @@ namespace ClinicApp
                 Patient patient = new Patient(name, surname, birthDate, BloodType.Unknown, phone);
                 patient.Email = email;
                 clinic.Patients.Add(patient);
-                clinic.Logger.LogInfo($"Додано пацієнта #{patient.Id}: {patient.FullName}");
             }
             catch (ArgumentException ex)
             {
@@ -987,11 +984,7 @@ namespace ClinicApp
                     return;
                 }
 
-                if (clinic.Appointments.Book(patientId, doctorId, dt, duration))
-                {
-                    int newId = clinic.Appointments[clinic.Appointments.Count - 1]!.Id;
-                    clinic.Logger.LogInfo($"Запис #{newId} створено: пацієнт #{patientId} → лікар #{doctorId}");
-                }
+                clinic.Appointments.Book(patientId, doctorId, dt, duration);
             }
             catch (ArgumentException ex)
             {
@@ -1201,20 +1194,14 @@ namespace ClinicApp
                         {
                             Console.Write("Причина скасування (можна пропустити): ");
                             string reason = Console.ReadLine()!;
-                            if (clinic.Appointments.Cancel(cancelId, reason))
-                            {
-                                clinic.Logger.LogInfo($"Запис #{cancelId} скасовано");
-                            }
+                            clinic.Appointments.Cancel(cancelId, reason);
                         }
                         break;
                     case "4":
                         Console.Write("Введіть ID запису для завершення: ");
                         if (int.TryParse(Console.ReadLine(), out int compId))
                         {
-                            if (clinic.Appointments.Complete(compId))
-                            {
-                                clinic.Logger.LogInfo($"Запис #{compId} завершено");
-                            }
+                            clinic.Appointments.Complete(compId);
                         }
                         break;
                     case "5":
